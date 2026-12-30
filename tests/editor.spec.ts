@@ -55,6 +55,8 @@ test("runtimes", async ({ page: p }) => {
     JSX: "클릭 0회",
     SQL: "42",
     Lua: "Hello, Lua!",
+    WAT: "42",
+    "직접 설정": "안녕하세요!",
     Markdown: "Markdown",
     JSON: "world",
     CSS: "Miniplitter",

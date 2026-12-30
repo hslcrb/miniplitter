@@ -28,6 +28,35 @@ export async function render(language: string, code: string) {
       "</style><main><h1>Miniplitter</h1><button>버튼</button></main>"
     );
   let out = '<!doctype html><meta charset="utf-8"><body>' + bridge;
+  if (language === "직접 설정") {
+    const marker = "// --- 입력 ---";
+    const at = code.indexOf(marker);
+    if (at === -1) throw Error(marker + " 줄을 추가하세요.");
+    const adapter = code.slice(0, at) + "\nreturn run(source)";
+    return (
+      out +
+      script(
+        'new Function("source",' +
+          literal(adapter) +
+          ")(" +
+          literal(code.slice(at + marker.length).replace(/^\r?\n/, "")) +
+          ")",
+      )
+    );
+  }
+  if (language === "WAT") {
+    return (
+      out +
+      load("wabt") +
+      script(`
+   WabtModule().then(async wabt=>{
+    const mod=wabt.parseWat('main.wat',${literal(code)})
+    const {instance}=await WebAssembly.instantiate(mod.toBinary({}).buffer)
+    mod.destroy()
+    report(instance.exports.main())
+   })`)
+    );
+  }
   if (language === "JSON")
     return out + script("report(JSON.parse(" + literal(code) + "))");
   if (language === "SQL")

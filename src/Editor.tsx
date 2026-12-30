@@ -199,10 +199,13 @@ export default function Editor({
   useEffect(() => {
     const id =
       (
-        { TSX: "typescript", JSX: "javascript", SVG: "html" } as Record<
-          string,
-          string
-        >
+        {
+          TSX: "typescript",
+          JSX: "javascript",
+          SVG: "html",
+          WAT: "plaintext",
+          "직접 설정": "plaintext",
+        } as Record<string, string>
       )[lang] || lang.toLowerCase();
     if (lang === "TSX" || lang === "JSX") void reactTypes();
     const ext =

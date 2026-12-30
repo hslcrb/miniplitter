@@ -62,6 +62,20 @@ export const examples = {
   Lua: 'print("Hello, Lua!")',
   Markdown: "# 미니플리터\n\n**Markdown** 미리보기",
   JSON: '{"hello":"world"}',
+  WAT: `(module
+  (func (export "main") (result i32)
+    i32.const 40
+    i32.const 2
+    i32.add))`,
+  "직접 설정": `// 아래 입력을 처리할 JavaScript 실행기를 작성하세요.
+// import()로 브라우저용 언어 모듈을 불러올 수 있습니다.
+async function run(source) {
+  for (const line of source.split("\\n")) {
+    if (line.startsWith("출력 ")) console.log(line.slice(3))
+  }
+}
+// --- 입력 ---
+출력 안녕하세요!`,
   SVG: '<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="60" fill="teal"/></svg>',
 };
 export type Language = keyof typeof examples;

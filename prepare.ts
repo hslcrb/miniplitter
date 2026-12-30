@@ -71,3 +71,4 @@ for (const style of [
   );
 }
 writeFileSync(dir + "fonts.css", fonts);
+copyFileSync("node_modules/wabt/index.js", dir + "wabt.js");
