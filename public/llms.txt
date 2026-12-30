@@ -1,0 +1,6 @@
+# 미니플리터 (Miniplitter)
+
+> 브라우저에서 HTML 문서와 DOM 트리를 편집하고 실행 결과를 바로 보는 오픈소스 도구입니다.
+
+- [편집기](https://code.rhee.life/)에서 언어를 선택합니다. TSX는 기본 내보내기 컴포넌트를 렌더링합니다. Python은 Pyodide로 실행합니다.
+- [소스와 실행 범위](https://github.com/hslcrb/miniplitter) · MIT · Rheehose
