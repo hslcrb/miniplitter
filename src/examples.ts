@@ -38,8 +38,8 @@ const html = `<!DOCTYPE html>
     </section>
   </article>
 </body>
-</html>`
-const react=`import React, { useState } from 'react'
+</html>`;
+const react = `import React, { useState } from 'react'
 
 export default function Counter() {
   const [count, setCount] = useState(0)
@@ -48,10 +48,20 @@ export default function Counter() {
       클릭 {count}회
     </button>
   )
-}`
-export const examples={
-HTML:html,CSS:'body { display: grid; place-items: center; height: 90vh; color: teal; }\nbutton { padding: 12px 24px; }',
-JavaScript:'console.log("안녕하세요!")', TypeScript:'const message: string = "안녕하세요!"\nconsole.log(message)',TSX:react,JSX:react,
-Python:'from math import sqrt\n\nfor i in range(1, 6):\n    print(i, sqrt(i))',SQL:"SELECT 'Miniplitter' AS name, 42 AS value;", Lua:'print("Hello, Lua!")',Markdown:'# 미니플리터\n\n**Markdown** 미리보기',JSON:'{"hello":"world"}',SVG:'<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="60" fill="teal"/></svg>'
-}
-export type Language=keyof typeof examples
+}`;
+export const examples = {
+  HTML: html,
+  CSS: "body { display: grid; place-items: center; height: 90vh; color: teal; }\nbutton { padding: 12px 24px; }",
+  JavaScript: 'console.log("안녕하세요!")',
+  TypeScript: 'const message: string = "안녕하세요!"\nconsole.log(message)',
+  TSX: react,
+  JSX: react,
+  Python:
+    "from math import sqrt\n\nfor i in range(1, 6):\n    print(i, sqrt(i))",
+  SQL: "SELECT 'Miniplitter' AS name, 42 AS value;",
+  Lua: 'print("Hello, Lua!")',
+  Markdown: "# 미니플리터\n\n**Markdown** 미리보기",
+  JSON: '{"hello":"world"}',
+  SVG: '<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="60" fill="teal"/></svg>',
+};
+export type Language = keyof typeof examples;
