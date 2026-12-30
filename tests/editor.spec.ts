@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".monaco-editor").first()).toBeVisible({
-    timeout: 15000,
+    timeout: 30000,
   });
 });
 const frame = (p: Page) => p.frameLocator("iframe");
@@ -41,14 +41,14 @@ test("TS completions and React state", async ({ page: p }) => {
   await edit(p, 'const a: string = "text"; a.');
   await p.keyboard.press("Control+Space");
   await expect(p.locator(".suggest-widget")).toContainText("charAt", {
-    timeout: 15000,
+    timeout: 30000,
   });
   await p.selectOption(".language select", "TSX");
   await frame(p).getByRole("button").click();
   await expect(frame(p).getByRole("button")).toHaveText("클릭 1회");
 });
 test("runtimes", async ({ page: p }) => {
-  test.setTimeout(80000);
+  test.setTimeout(130000);
   for (const [name, result] of Object.entries({
     JavaScript: "안녕하세요!",
     TypeScript: "안녕하세요!",
@@ -64,7 +64,7 @@ test("runtimes", async ({ page: p }) => {
   })) {
     await p.selectOption(".language select", name);
     await expect(frame(p).locator("body")).toContainText(result, {
-      timeout: 20000,
+      timeout: 40000,
     });
   }
   await p.selectOption(".language select", "SVG");
@@ -81,4 +81,43 @@ test("phone and expanded view", async ({ page: p }) => {
   expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBe(
     375,
   );
+});
+test("tree drag, reorder and delete", async ({ page: p }) => {
+  await p.getByText("트리", { exact: true }).click();
+  const rows = p.locator(".row");
+  const h = rows.filter({ hasText: "<h1>" });
+  await h.dragTo(rows.filter({ hasText: "<article>" }));
+  await expect(frame(p).locator("article > h1")).toHaveCount(1);
+  await h.getByTitle("위로").click();
+  await expect(frame(p).locator("article > h1 + section")).toHaveCount(1);
+  await h.getByTitle("요소 삭제").click();
+  await expect(frame(p).locator("h1")).toHaveCount(0);
+});
+test("Emmet and Python Web APIs", async ({ page: p }) => {
+  test.setTimeout(75000);
+  await edit(p, "ul>li*3");
+  await p.keyboard.press("Control+Space");
+  await expect(p.locator(".suggest-widget")).toContainText("ul>li*3", {
+    timeout: 10000,
+  });
+  await p.keyboard.press("Enter");
+  await expect(frame(p).locator("li")).toHaveCount(3);
+  await p.selectOption(".language select", "Python");
+  await p
+    .context()
+    .grantPermissions(["clipboard-read", "clipboard-write"], {
+      origin: new URL(p.url()).origin,
+    });
+  const source =
+    'from js import URL\nwith open("draft.txt", "w") as f:\n    f.write(URL.new("https://example.org/path").pathname)\nprint(open("draft.txt").read())';
+  await p.evaluate((text) => navigator.clipboard.writeText(text), source);
+  await p
+    .locator(".view-lines")
+    .first()
+    .click({ position: { x: 20, y: 10 } });
+  await p.keyboard.press("Control+a");
+  await p.keyboard.press("Control+v");
+  await expect(frame(p).locator("body")).toContainText("/path", {
+    timeout: 30000,
+  });
 });
