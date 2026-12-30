@@ -52,3 +52,22 @@ for (const pkg of Object.keys(
     notices += pkg + "\n" + readFileSync(pkg + "/" + license, "utf8") + "\n\n";
 }
 writeFileSync(dir + "notices.txt", notices);
+let fonts = "";
+for (const style of [
+  "nanum-gothic/400",
+  "nanum-gothic/700",
+  "nanum-gothic-coding/400",
+]) {
+  const path = "node_modules/@fontsource/" + style;
+  fonts += readFileSync(path + ".css", "utf8").replaceAll(
+    /\.\/files\/([\w.-]+)/g,
+    (_, file) => {
+      copyFileSync(
+        path.slice(0, path.lastIndexOf("/")) + "/files/" + file,
+        dir + file,
+      );
+      return "./" + file;
+    },
+  );
+}
+writeFileSync(dir + "fonts.css", fonts);
