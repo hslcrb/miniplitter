@@ -36,6 +36,41 @@ Object.assign(self, {
     },
   },
 });
+import { emmetHTML, emmetCSS, emmetJSX } from "emmet-monaco-es";
+emmetHTML(m);
+emmetCSS(m);
+emmetJSX(m, ["typescript", "javascript"]);
+const modules: Record<string, string> = {
+  math: "ceil floor gcd factorial sqrt log log2 pow degrees radians sin cos tan isclose isfinite pi e tau",
+  random: "choice choices sample shuffle seed randint randrange random uniform",
+  json: "dump dumps load loads JSONDecoder JSONEncoder",
+  os: "listdir getcwd chdir mkdir makedirs path remove rename environ",
+  sys: "argv path version platform stdin stdout stderr",
+  datetime: "date datetime time timedelta timezone",
+};
+m.languages.registerCompletionItemProvider("python", {
+  triggerCharacters: ["."],
+  provideCompletionItems(model, pos) {
+    const prefix = model
+      .getLineContent(pos.lineNumber)
+      .slice(0, pos.column - 1);
+    const match = prefix.match(/(\w+)\.(\w*)$/);
+    if (!match || !Object.hasOwn(modules, match[1])) return;
+    return {
+      suggestions: modules[match[1]].split(" ").map((label) => ({
+        label,
+        insertText: label,
+        kind: m.languages.CompletionItemKind.Field,
+        range: new m.Range(
+          pos.lineNumber,
+          pos.column - match[2].length,
+          pos.lineNumber,
+          pos.column,
+        ),
+      })),
+    };
+  },
+});
 const ts = m.languages.typescript;
 for (const defaults of [ts.typescriptDefaults, ts.javascriptDefaults]) {
   defaults.setCompilerOptions({
@@ -60,14 +95,6 @@ async function reactTypes() {
     );
 }
 const snippets: Record<string, Record<string, string>> = {
-  html: {
-    "!": '<!DOCTYPE html>\n<html lang="ko">\n<head>\n  <meta charset="utf-8">\n  <title>${1:제목}</title>\n</head>\n<body>\n  $0\n</body>\n</html>',
-    ...Object.fromEntries(
-      "div p span h1 h2 a ul li main section button article header footer style script form table"
-        .split(" ")
-        .map((t) => [t, "<" + t + ">$0</" + t + ">"]),
-    ),
-  },
   python: {
     def: "def ${1:name}(${2}):\n    $0",
     for: "for ${1:i} in range(${2:10}):\n    $0",
@@ -90,7 +117,6 @@ const snippets: Record<string, Record<string, string>> = {
 };
 for (const [id, items] of Object.entries(snippets)) {
   m.languages.registerCompletionItemProvider(id, {
-    triggerCharacters: id === "html" ? ["!"] : [],
     provideCompletionItems(model, p) {
       const start = model.getWordUntilPosition(p).startColumn;
       return {
@@ -100,15 +126,7 @@ for (const [id, items] of Object.entries(snippets)) {
           insertTextRules:
             m.languages.CompletionItemInsertTextRule.InsertAsSnippet,
           kind: m.languages.CompletionItemKind.Snippet,
-          range: new m.Range(
-            p.lineNumber,
-            label === "!" &&
-              model.getLineContent(p.lineNumber)[p.column - 2] === "!"
-              ? p.column - 1
-              : start,
-            p.lineNumber,
-            p.column,
-          ),
+          range: new m.Range(p.lineNumber, start, p.lineNumber, p.column),
         })),
       };
     },

@@ -18,6 +18,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/sql.js": "^1.16.1",
+    "emmet-monaco-es": "^5.7.0",
     "esbuild": "^0.28.2",
     "fengari-web": "^0.1.4",
     "lucide-react": "^1.96.0",
